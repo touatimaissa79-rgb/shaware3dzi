@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101e29">
+<title>شوارع الجزائر 3D | العب الآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1922;color:#f5f7fa;font-family:system-ui,Tahoma,Arial}
+header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:#152632;position:sticky;top:0}
+.brand{font-weight:900;font-size:20px}.tag{color:#f4c84a;font-size:12px}
+main{max-width:1000px;margin:auto;padding:24px 16px}.hero{text-align:center;padding:34px 12px 22px}
+h1{font-size:clamp(28px,6vw,48px);margin:8px 0}.hero p{color:#bdcbd4;line-height:1.8}
+button{border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-size:16px;cursor:pointer}
+.primary{background:#e4b735;color:#18212a}.panel{background:#192a36;border:1px solid #2c414f;border-radius:18px;overflow:hidden;margin:20px 0}
+.topbar{display:flex;justify-content:space-between;padding:12px 16px;background:#203541}
+canvas{display:block;width:100%;height:min(58vh,440px);min-height:300px;touch-action:none}
+.controls{padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.controls button{background:#34566b;color:white;min-height:54px}.controls .gas{background:#16814c}.controls .brake{background:#a53b36;grid-column:2}
+.note{text-align:center;color:#aabac5;font-size:12px;padding:0 12px 15px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.feature{background:#192a36;border-radius:14px;padding:16px}.feature b{display:block;margin-bottom:6px}.muted{color:#bdcbd4;font-size:14px;line-height:1.6}
+footer{text-align:center;color:#8fa2ae;padding:28px 10px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="brand">🇩🇿 شوارع الجزائر</div><div class="tag">نسخة تجريبية للويب</div></header>
+<main>
+<section class="hero">
+<div class="tag">مشروع لعبة قيادة جزائرية</div>
+<h1>عِش تجربة القيادة في شوارع الجزائر</h1>
+<p>قد سيارتك، جرّب الانعطاف واستكشف نموذجاً أولياً مستوحى من شوارع المدينة.</p>
+<button class="primary" onclick="document.getElementById('game').scrollIntoView({behavior:'smooth'})">العب الآن ↓</button>
+</section>
+<section class="panel" id="game">
+<div class="topbar"><b>🚗 تجربة القيادة</b><b id="speed">0 km/h</b></div>
+<canvas id="view"></canvas>
+<div class="controls">
+<button id="left">◀ يسار</button><button class="gas" id="gas">⏩ بنزين</button><button id="right">يمين ▶</button>
+<button class="brake" id="brake">فرامل</button>
+</div>
+<div class="note" id="status">اضغط مطولاً على البنزين للانطلاق. اسحب الأزرار للتحكم.</div>
+</section>
+<section class="features">
+<div class="feature"><b>🚘 قيادة حرة</b><div class="muted">تحكم بالسيارة من هاتفك أو لوحة المفاتيح.</div></div>
+<div class="feature"><b>🏙️ أجواء المدينة</b><div class="muted">مبانٍ وطريق وحركة مرور تجريبية.</div></div>
+<div class="feature"><b>🚌 حافلة المدينة</b><div class="muted">حافلة صفراء تجريبية ضمن حركة الطريق.</div></div>
+</section>
+<p class="muted" style="text-align:center;margin-top:22px">هذه نسخة أولية ثنائية الأبعاد بمنظور شبه ثلاثي الأبعاد، وليست محاكاة 3D واقعية مكتملة.</p>
+</main>
+<footer>© 2026 شوارع الجزائر — مشروع تجريبي مستقل</footer>
+<script>
+(()=>{
+const c=document.getElementById('view'),x=c.getContext('2d'),root=document;
+let W,H,speed=0,scroll=0,shift=0,keys={};let last=0;
+function resize(){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+function hold(id,k){let b=root.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
+hold('left','left');hold('right','right');hold('gas','gas');hold('brake','brake');
+onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s'||e.key===' ')keys.brake=true};
+onkeyup=e=>{if(['ArrowLeft','a'].includes(e.key))keys.left=false;if(['ArrowRight','d'].includes(e.key))keys.right=false;if(['ArrowUp','w'].includes(e.key))keys.gas=false;if(['ArrowDown','s',' '].includes(e.key))keys.brake=false};
+function poly(p,col){x.fillStyle=col;x.beginPath();p.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.closePath();x.fill()}
+function drawCar(px,py,s,col){x.save();x.translate(px,py);x.scale(s,s);x.fillStyle='#17191b';x.fillRect(-22,0,44,62);x.fillStyle=col;x.beginPath();x.roundRect(-19,-34,38,92,8);x.fill();x.fillStyle='#a5d3df';x.fillRect(-14,-25,28,25);x.fillRect(-14,12,28,18);x.fillStyle='#f8e9b8';x.fillRect(-16,49,8,5);x.fillRect(8,49,8,5);x.restore()}
+function frame(t){let dt=Math.min((t-last)/1000||.016,.05);last=t;resize();speed=Math.max(0,Math.min(130,speed+(keys.gas?30:keys.brake?-80:-8)*dt));if(keys.left)shift=Math.max(-1.6,shift-1.8*dt);if(keys.right)shift=Math.min(1.6,shift+1.8*dt);scroll+=speed*dt*1.7;
+x.clearRect(0,0,W,H);let hz=H*.38,g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#66b5dc');g.addColorStop(1,'#e6d7ad');x.fillStyle=g;x.fillRect(0,0,W,hz);x.fillStyle='#536e4d';x.fillRect(0,hz,W,H-hz);
+for(let side of [-1,1])for(let i=0;i<10;i++){let z=(i*48+scroll*.4)%440,s=.3+z/700,y=hz+z*.49,px=W/2+side*(W*.37+z*.15);x.fillStyle=['#d5b795','#e4c9a4','#c8b18e'][i%3];x.fillRect(px-25*s,y-78*s,50*s,78*s);x.fillStyle='#79a9b6';x.fillRect(px-16*s,y-59*s,11*s,13*s);x.fillRect(px+5*s,y-59*s,11*s,13*s)}
+poly([[W*.36,hz],[W*.64,hz],[W*1.06,H],[-W*.06,H]],'#373a3c');
+for(let i=0;i<14;i++){let z=(i*44+scroll*2)%490,s=.12+z/500,yy=hz+z*.65;x.fillStyle='#f0e4c2';x.fillRect(W/2-2*s,yy,4*s,18*s)}
+drawCar(W/2+shift*48,H*.78,1.12,'#f1f1ed');drawCar(W/2-65,H*.55,.48,'#b93430');drawCar(W/2+90,H*.62,.62,'#287a9c');
+if(Math.floor(scroll/850)%3===1){x.fillStyle='#d8ae00';x.fillRect(W*.68,H*.43,31,53);x.fillStyle='#9bcbd9';x.fillRect(W*.69,H*.44,28,16)}
+root.getElementById('speed').textContent=Math.round(speed)+' km/h';root.getElementById('status').textContent=speed?'أنت تقود الآن في شوارع المدينة 🇩🇿':'اضغط مطولاً على البنزين للانطلاق';requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
